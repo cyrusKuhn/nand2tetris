@@ -1,0 +1,151 @@
+
+class Camera {
+    field int centerX;
+    field int centerY;
+    field int focalLength;
+    field int distance;
+
+    constructor Camera new(int cx, int cy,
+                           int focal, int d) {
+        let centerX = cx;
+        let centerY = cy;
+        let focalLength = focal;
+        let distance = d;
+        return this;
+    }
+
+    method int toInt(Float value) {
+        var int result;
+        var int exponent;
+        var int i;
+
+        let result = value.getMantissa();
+        let exponent = value.getExponent();
+
+        if (exponent < 0) {
+            let i = 0;
+            while (i < (0 - exponent)) {
+                let result = result / 10;
+                let i = i + 1;
+            }
+        } else {
+            let i = 0;
+            while (i < exponent) {
+                let result = result * 10;
+                let i = i + 1;
+            }
+        }
+
+        return result;
+    }
+
+    method int projectX(Matrix vertices, int index) {
+        var Float x;
+        var Float z;
+        var Float denominator;
+        var Float numerator;
+        var Float result;
+        var Float focal;
+        var Float offset;
+        var int screenX;
+
+        let x = vertices.p_get(index);
+        let z = vertices.p_get(16 + index);
+
+        let focal = Float.new(focalLength, 0);
+        let offset = Float.new(distance, 0);
+
+        let denominator = Float.add(z, offset);
+        let numerator = Float.multiply(x, focal);
+        let result = Float.divide(numerator, denominator);
+
+        do offset.dispose();
+        do focal.dispose();
+        do denominator.dispose();
+        do numerator.dispose();
+
+        let offset = Float.new(centerX, 0);
+        let numerator = Float.add(result, offset);
+
+        let screenX = toInt(numerator);
+
+        do offset.dispose();
+        do numerator.dispose();
+        do result.dispose();
+
+        return screenX;
+    }
+
+    method int projectY(Matrix vertices, int index) {
+        var Float y;
+        var Float z;
+        var Float denominator;
+        var Float numerator;
+        var Float result;
+        var Float focal;
+        var Float offset;
+        var int screenY;
+
+        let y = vertices.p_get(8 + index);
+        let z = vertices.p_get(16 + index);
+
+        let focal = Float.new(focalLength, 0);
+        let offset = Float.new(distance, 0);
+
+        let denominator = Float.add(z, offset);
+        let numerator = Float.multiply(y, focal);
+        let result = Float.divide(numerator, denominator);
+
+        do offset.dispose();
+        do focal.dispose();
+        do denominator.dispose();
+        do numerator.dispose();
+
+        let offset = Float.new(centerY, 0);
+        let numerator = Float.subtract(offset, result);
+
+        let screenY = toInt(numerator);
+
+        do offset.dispose();
+        do numerator.dispose();
+        do result.dispose();
+
+        return screenY;
+    }
+
+    method void render(Cube cube) {
+        var Matrix vertices;
+        var int i;
+        var int a;
+        var int b;
+        var int x1;
+        var int y1;
+        var int x2;
+        var int y2;
+
+        let vertices = cube.getVertices();
+
+        let i = 0;
+        while (i < 12) {
+            let a = cube.getEdge(i * 2);
+            let b = cube.getEdge((i * 2) + 1);
+
+            let x1 = projectX(vertices, a);
+            let y1 = projectY(vertices, a);
+
+            let x2 = projectX(vertices, b);
+            let y2 = projectY(vertices, b);
+
+            do Screen.drawLine(x1, y1, x2, y2);
+
+            let i = i + 1;
+        }
+
+        return;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}

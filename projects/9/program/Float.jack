@@ -1,0 +1,998 @@
+class Float {
+    field int mantissa;
+    field int exponent;
+
+    constructor Float new(int value, int degree) {
+        let mantissa = value;
+        let exponent = degree;
+        return this;
+    }
+
+
+    method int getMantissa() {
+        return mantissa;
+    }
+
+    method int getExponent() {
+        return exponent;
+    }
+
+
+    method boolean isZero() {
+        return mantissa = 0;
+    }
+
+
+    method void p_normalize() {
+        if (mantissa = 0) {
+            let exponent = 0;
+            return;
+        }
+
+        while (mantissa - ((mantissa / 10) * 10) = 0) {
+            do p_reducePrecision();
+        }
+        return;
+    }
+
+    method void p_reducePrecision() {
+        let mantissa = mantissa / 10;
+        let exponent = exponent + 1;
+        return;
+    }
+
+    method Float copy() {
+        return Float.new(mantissa, exponent);
+    }
+
+    method String toString() {
+        var String result;
+        var String digits;
+        var int value;
+        var int count;
+        var int i;
+        var int decimalPosition;
+        var int temp;
+
+        let result = String.new(32);
+        let value = mantissa;
+
+        if (value = 0) {
+            do result.appendChar(48);
+            return result;
+        }
+
+        if (value < 0) {
+            do result.appendChar(45);
+            let value = -value;
+        }
+
+        let digits = String.new(10);
+        let count = 0;
+
+        while (value > 0) {
+            do digits.appendChar(48 + (value - ((value / 10) * 10)));
+            let value = value / 10;
+            let count = count + 1;
+        }
+
+        let decimalPosition = count + exponent;
+        if (~(decimalPosition > 0)) {
+            do result.appendChar(48);
+            do result.appendChar(46);
+            let i = 0;
+
+            while (i < 0 - decimalPosition) {
+                do result.appendChar(48);
+                let i = i + 1;
+            }
+
+            let i = count - 1;
+            while (~(i < 0)) {
+                do result.appendChar(digits.charAt(i));
+                let i = i - 1;
+            }
+        } else {
+            let i = 0;
+            while (i < count) {
+                do result.appendChar(digits.charAt(count - 1 - i));
+                let temp = i + 1;
+                if (temp = decimalPosition) {
+                    if (decimalPosition < count) {
+                        do result.appendChar(46);
+                    }
+                }
+
+                let i = i + 1;
+            }
+
+            let i = decimalPosition - count;
+            while (i > 0) {
+                do result.appendChar(48);
+                let i = i - 1;
+            }
+        }
+
+        do digits.dispose();
+
+        return result;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+
+    function Float add(Float x, Float y) {
+        var int commonExponent;
+        var int left;
+        var int right;
+        var int leftExponent;
+        var int rightExponent;
+        var Float answer;
+        var int positiveCondition;
+        var int negativeCondition;
+        var boolean overflow;
+
+        let commonExponent = x.getExponent();
+
+        if (y.getExponent() < commonExponent) {
+            let commonExponent = y.getExponent();
+        }
+
+        let left = x.getMantissa();
+        let right = y.getMantissa();
+
+        let leftExponent = x.getExponent();
+        let rightExponent = y.getExponent();
+
+        while ((leftExponent > commonExponent) | (rightExponent > commonExponent)) {
+            if (leftExponent > commonExponent) {
+                if ((left > 3276) | (left < -3276)) {
+
+                    if ((leftExponent = 32767) |
+                        (rightExponent = 32767)) {
+                        return null;
+                    }
+
+                    // Reduce both mantissas to preserve their values
+                    // while increasing the common exponent.
+                    let left = left / 10;
+                    let right = right / 10;
+
+                    let leftExponent = leftExponent + 1;
+                    let rightExponent = rightExponent + 1;
+                    let commonExponent = commonExponent + 1;
+
+                } else {
+                    let left = left * 10;
+                    let leftExponent = leftExponent - 1;
+                }
+            }
+
+            if (rightExponent > commonExponent) {
+                if ((right > 3276) | (right < -3276)) {
+
+                    if ((leftExponent = 32767) |
+                        (rightExponent = 32767)) {
+                        return null;
+                    }
+
+                    let left = left / 10;
+                    let right = right / 10;
+
+                    let leftExponent = leftExponent + 1;
+                    let rightExponent = rightExponent + 1;
+                    let commonExponent = commonExponent + 1;
+
+                } else {
+                    let right = right * 10;
+                    let rightExponent = rightExponent - 1;
+                }
+            }
+        }
+
+        let overflow = true;
+
+        while (overflow) {
+            let overflow = false;
+
+            if (left > 0) {
+                if (right > 0) {
+                    let positiveCondition = 32767 - right;
+                    if (left > positiveCondition) {
+                        let overflow = true;
+                    }
+                }
+            }
+
+            if (left < 0) {
+                if (right < 0) {
+                    let negativeCondition = -32767 - right;
+                    if (left < negativeCondition) {
+                        let overflow = true;
+                    }
+                }
+            }
+
+            if (overflow) {
+                if (commonExponent = 32767) {
+                    return null;
+                }
+
+                let left = left / 10;
+                let right = right / 10;
+                let commonExponent = commonExponent + 1;
+            }
+        }
+
+        let answer = Float.new(left + right, commonExponent);        
+        do answer.p_normalize();
+        return answer;
+    }
+
+
+    function Float subtract(Float x, Float y) {
+        var Float negativeY;
+        var Float answer;
+        let negativeY = Float.new(0 - y.getMantissa(), y.getExponent());
+        let answer = Float.add(x, negativeY);
+        do negativeY.dispose();
+        return answer;
+    }
+
+    function Float multiply(Float x, Float y) {
+        var int result;
+        var int resultExponent;
+        var Float answer;
+        var int a;
+        var int b;
+        var int temp;
+        var boolean overflow;
+
+        if ((x.getExponent() > 0 & y.getExponent() > 32767 - x.getExponent()) | (x.getExponent() < 0 & y.getExponent() < -32767 - x.getExponent())) {
+            return null;
+        }
+        let resultExponent = x.getExponent() + y.getExponent();
+
+        let a = x.getMantissa();
+        let b = y.getMantissa();
+
+        if (a = 0 | b = 0) {
+            return Float.new(0, 0);
+        }
+
+        let overflow = true;
+
+        /*do Output.printInt(a);
+        do Output.println();
+        do Output.printInt(b);
+        do Output.println();*/
+        
+        while (overflow) {
+            let overflow = false;
+            if (a > 0) {
+                if (b > 0) {
+                    if (b = 0) {
+                        return Float.new(0, 0);
+                    }
+                    let temp = 32767 / b;
+                    if (a > temp) {
+                        let overflow = true;
+                    }
+                } else {
+                    let temp = 0 - b;
+                    if (temp = 0) {
+                        return Float.new(0, 0);
+                    }
+                    let temp = 32767 / temp;
+                    let temp = 0 - temp;
+                    if (a > temp) {
+                        let overflow = true;
+                    }
+                }
+            } else {
+                if (b > 0) {
+                    if (b = 0) {
+                        return Float.new(0, 0);
+                    }
+                    let temp = 32767 / b;
+                    let temp = 0 - temp;
+                    if (a < temp) {
+                        let overflow = true;
+                    }
+                } else {
+                    let temp = 0 - b;
+                    if (temp = 0) {
+                        return Float.new(0, 0);
+                    }
+                    let temp = 32767 / temp;
+                    if (a < temp) {
+                        let overflow = true;
+                    }
+                }
+            }
+
+            if (overflow) {
+                if (resultExponent = 32767) {
+                    return null;
+                }
+
+                let a = a / 10;
+                let b = b / 10;
+                let resultExponent = resultExponent + 2;
+
+                if ((a = 0) | (b = 0)) {
+                    return Float.new(0, 0);
+                }
+            }
+        }
+
+        let result = a * b;
+
+        let answer = Float.new(result, resultExponent);
+        do answer.p_normalize();
+        return answer;
+    }
+
+    function Float divide(Float x, Float y) {
+        var int numerator;
+        var int denominator;
+        var int integerPart;
+        var int remainder;
+        var int sourceRemainder;
+        var int workingRemainder;
+        var int threshold;
+        var int digit;
+        var int j;
+        var int result;
+        var int resultExponent;
+        var int significantDigits;
+        var int sign;
+        var boolean started;
+        var boolean canAppend;
+        var Float answer;
+
+        let numerator = Math.abs(x.getMantissa());
+        let denominator = Math.abs(y.getMantissa());
+
+        if (denominator = 0) {
+            return null;
+        }
+        if (numerator = 0) {
+            return Float.new(0, 0);
+        }
+
+
+        let sign = 1;
+        if (x.getMantissa() < 0) {
+            let sign = 0 - sign;
+        }
+        if (y.getMantissa() < 0) {
+            let sign = 0 - sign;
+        }
+
+        let integerPart = numerator / denominator;
+        let remainder = numerator - (integerPart * denominator);
+
+        let result = integerPart;
+        let resultExponent = x.getExponent() - y.getExponent();
+
+        let started = false;
+        let significantDigits = 0;
+
+        if (integerPart > 0) {
+            let started = true;
+            let significantDigits = Float.p_digitCount(integerPart);
+        }
+
+        while (significantDigits < 5) {
+
+            if (remainder = 0) {
+                let significantDigits = 5;
+            } else {
+                let sourceRemainder = remainder;
+                let workingRemainder = 0;
+                let digit = 0;
+                let j = 0;
+
+                while (j < 10) {
+                    let threshold = denominator - sourceRemainder;
+
+                    if (workingRemainder < threshold) {
+                        let workingRemainder = workingRemainder + sourceRemainder;
+                    } else {
+                        let workingRemainder = workingRemainder - threshold;
+                        let digit = digit + 1;
+                    }
+
+                    let j = j + 1;
+                }
+
+                let remainder = workingRemainder;
+
+                let threshold = (32767 - digit) / 10;
+                let canAppend = true;
+
+                if (result > threshold) {
+                    let canAppend = false;
+                }
+
+                if (~canAppend) {
+                    let significantDigits = 5;
+                } else {
+                    let result = result * 10 + digit;
+                    let resultExponent = resultExponent - 1;
+
+                    if (started) {
+                        let significantDigits = significantDigits + 1;
+                    } else {
+                        if (digit > 0) {
+                            let started = true;
+                            let significantDigits = 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        let result = result * sign;
+
+        let answer = Float.new(result, resultExponent);
+        do answer.p_normalize();
+
+        return answer;
+    }
+
+    function int p_getDivisionPrecision(int value) {
+        var int precision;
+        var int scale;
+
+        let precision = 0;
+        let scale = 1;
+
+        while (precision < 3) {
+            if (value > (32767 / (scale * 10))) {
+                return precision;
+            }
+
+            let scale = scale * 10;
+            let precision = precision + 1;
+        }
+
+        return precision;
+    }
+
+    function int p_powerOfTen(int n) {
+        var int result;
+        var int i;
+
+        let result = 1;
+        let i = 0;
+
+        while (i < n) {
+            let result = result * 10;
+            let i = i + 1;
+        }
+
+        return result;
+    }
+
+
+    function int compare(Float x, Float y) {
+        var int a;
+        var int b;
+        var int digitsA;
+        var int digitsB;
+        var int expA;
+        var int expB;
+        var int orderDiff;
+        var int i;
+        var int digitA;
+        var int digitB;
+
+        let a = x.getMantissa();
+        let b = y.getMantissa();
+
+        if ((a = 0) & (b = 0)) {
+            return 0;
+        }
+        if (b = 0) {
+            if (a > 0) {
+                return 1;
+            } else {
+                return -1;
+            }
+        }
+        if (a = 0) {
+            if (b > 0) {
+                return -1;
+            } else {
+                return 1;
+            }
+        }
+
+        if ((a < 0) & (b > 0)) {
+            return -1;
+        }
+        if ((a > 0) & (b < 0)) {
+            return 1;
+        }
+
+        let digitsA = Float.p_digitCount(a);
+        let digitsB = Float.p_digitCount(b);
+
+        let expA = x.getExponent();
+        let expB = y.getExponent();
+
+        if (expA > expB) {
+            if (~(expB > 32763)) {
+                if (expA > (expB + 4)) {
+                    if (a < 0) {
+                        return -1;
+                    }
+                    return 1;
+                }
+            }
+        }
+
+        if (expA < expB) {
+            if (~(expA > 32763)) {
+                if (expB > (expA + 4)) {
+                    if (a < 0) {
+                        return 1;
+                    }
+                    return -1;
+                }
+            }
+        }
+
+        let orderDiff = (expA - expB) + (digitsA - digitsB);
+
+        if (orderDiff > 0) {
+            if (a < 0) {
+                return -1;
+            }
+            return 1;
+        }
+        if (orderDiff < 0) {
+            if (a < 0) {
+                return 1;
+            }
+            return -1;
+        }
+
+        let i = 0; 
+
+        while (i < 5) {
+            let digitA = Float.p_digitAt(a, digitsA, i);
+            let digitB = Float.p_digitAt(b, digitsB, i);
+
+            if (digitA > digitB) {
+                if (a < 0) {
+                    return -1;
+                }
+                return 1;
+            }
+
+            if (digitA < digitB) {
+                if (a < 0) {
+                    return 1;
+                }
+                return -1;
+            }
+
+            let i = i + 1;
+        }
+
+        return 0;
+    }
+
+    function int p_digitCount(int n) {
+        var int count;
+
+        let n = Math.abs(n);
+        let count = 1;
+        while (~(n < 10)) {
+            let n = n / 10;
+            let count = count + 1;
+        }
+        return count;
+    }
+
+    function int p_digitAt(int n, int digits, int position) {
+        var int divisor;
+        var int shifted;
+
+        if (~(position < digits)) {
+            return 0;
+        }
+
+        let divisor = Float.p_powerOfTen(digits - position - 1);
+        let shifted = Math.abs(n) / divisor;
+
+        return shifted - ((shifted / 10) * 10);
+    }
+
+    function boolean equals(Float x, Float y) {
+        return x.getMantissa() = y.getMantissa() & x.getExponent() = y.getExponent();
+    }
+
+
+    function Float pi() {
+        return Float.new(31416, -4);
+    }
+
+    function Float e() {
+        return Float.new(27183, -4);
+    }
+
+    function Float ln2() {
+        return Float.new(6931, -4);
+    }
+
+    function Float ln10() {
+        return Float.new(23026, -4);
+    }
+
+
+    function Float ln(Float x) {
+        var int mValue;
+        var int digits;
+        var int temp;
+        var int decimalExponent;
+        var int binaryExponent;
+        var int unit;
+        var int numerator;
+        var int denominator;
+        var int odd;
+        var int i;
+
+        var Float m;
+        var Float previousM;
+        var Float two;
+        var Float z;
+        var Float zSquared;
+        var Float power;
+        var Float previousPower;
+        var Float term;
+        var Float oddValue;
+        var Float sum;
+        var Float previousSum;
+        var Float lnM;
+        var Float binaryPart;
+        var Float decimalPart;
+        var Float twoValue;
+        var Float binaryValue;
+        var Float ln2Value;
+        var Float decimalValue;
+        var Float ln10Value;
+        var Float answer;
+        var Float partialAnswer;
+
+        if (~(x.getMantissa() > 0)) {
+            return null;
+        }
+
+        let mValue = x.getMantissa();
+        let digits = 1;
+        let temp = mValue;
+
+        while (~(temp < 10)) {
+            let temp = temp / 10;
+            let digits = digits + 1;
+        }
+
+        if (x.getExponent() > 32767 - (digits - 1)) {
+            return null;
+        }
+
+        let decimalExponent = x.getExponent() + digits - 1;
+
+        if (decimalExponent < -32767) {
+            return null;
+        }
+
+        let m = Float.new(mValue, 0 - (digits - 1));
+        let two = Float.new(2, 0);
+        let binaryExponent = 0;
+
+        while (~(Float.compare(m, two) < 0)) {
+            let previousM = m;
+            let m = Float.divide(previousM, two);
+
+            do previousM.dispose();
+
+            if (m = null) {
+                do two.dispose();
+                return null;
+            }
+
+            let binaryExponent = binaryExponent + 1;
+        }
+
+        let unit = Float.p_powerOfTen(0 - m.getExponent());
+
+        if (unit < 0) {
+            do m.dispose();
+            do two.dispose();
+            return null;
+        }
+
+        let numerator = m.getMantissa() - unit;
+        let denominator = m.getMantissa() + unit;
+
+        let z = Float.p_ratio4(numerator, denominator);
+
+        if (z = null) {
+            do m.dispose();
+            do two.dispose();
+            return null;
+        }
+
+        let zSquared = Float.multiply(z, z);
+        do z.dispose();
+
+        if (zSquared = null) {
+            do m.dispose();
+            do two.dispose();
+            return null;
+        }
+
+        let power = Float.p_ratio4(numerator, denominator);
+
+        let sum = Float.new(0, 0);
+        let odd = 1;
+        let i = 0;
+
+        while (i < 5) {
+            let oddValue = Float.new(odd, 0);
+            let term = Float.divide(power, oddValue);
+
+            do oddValue.dispose();
+
+            if (term = null) {
+                do power.dispose();
+                do sum.dispose();
+                do zSquared.dispose();
+                do m.dispose();
+                do two.dispose();
+                return null;
+            }
+
+            let previousSum = sum;
+            let sum = Float.add(previousSum, term);
+
+            do previousSum.dispose();
+            do term.dispose();
+
+            if (sum = null) {
+                do power.dispose();
+                do zSquared.dispose();
+                do m.dispose();
+                do two.dispose();
+                return null;
+            }
+
+            if (i < 4) {
+                let previousPower = power;
+                let power = Float.multiply(previousPower, zSquared);
+
+                do previousPower.dispose();
+
+                if (power = null) {
+                    do sum.dispose();
+                    do zSquared.dispose();
+                    do m.dispose();
+                    do two.dispose();
+                    return null;
+                }
+            }
+
+            let odd = odd + 2;
+            let i = i + 1;
+        }
+
+        let twoValue = Float.new(2, 0);
+        let lnM = Float.multiply(sum, twoValue);
+
+        do twoValue.dispose();
+        do sum.dispose();
+        do power.dispose();
+        do zSquared.dispose();
+        do m.dispose();
+        do two.dispose();
+
+        if (lnM = null) {
+            return null;
+        }
+
+        let binaryValue = Float.new(binaryExponent, 0);
+        let ln2Value = Float.ln2();
+        let binaryPart = Float.multiply(binaryValue, ln2Value);
+
+        do binaryValue.dispose();
+        do ln2Value.dispose();
+
+        if (binaryPart = null) {
+            do lnM.dispose();
+            return null;
+        }
+
+        let decimalValue = Float.new(decimalExponent, 0);
+        let ln10Value = Float.ln10();
+        let decimalPart = Float.multiply(decimalValue, ln10Value);
+
+        do decimalValue.dispose();
+        do ln10Value.dispose();
+
+        if (decimalPart = null) {
+            do lnM.dispose();
+            do binaryPart.dispose();
+            return null;
+        }
+
+        let answer = Float.add(lnM, binaryPart);
+        do lnM.dispose();
+        do binaryPart.dispose();
+
+        if (answer = null) {
+            do decimalPart.dispose();
+            return null;
+        }
+
+        let partialAnswer = answer;
+        let answer = Float.add(partialAnswer, decimalPart);
+
+        do partialAnswer.dispose();
+        do decimalPart.dispose();
+
+        return answer;
+    }
+
+    function Float p_ratio4(int numerator, int denominator) {
+        var int remainder;
+        var int sourceRemainder;
+        var int workingRemainder;
+        var int digit;
+        var int quotient;
+        var int i;
+        var int j;
+
+        if (~(denominator > 0)) {
+            return null;
+        }
+
+        if (numerator < 0 | ~(numerator < denominator)) {
+            return null;
+        }
+
+        let remainder = numerator;
+        let quotient = 0;
+        let i = 0;
+
+        while (i < 5) {
+            let sourceRemainder = remainder;
+            let workingRemainder = 0;
+            let digit = 0;
+            let j = 0;
+
+            while (j < 10) {
+                if (~(workingRemainder < (denominator - sourceRemainder))) {
+                    let workingRemainder = workingRemainder - (denominator - sourceRemainder);
+                    let digit = digit + 1;
+                } else {
+                    let workingRemainder = workingRemainder + sourceRemainder;
+                }
+
+                let j = j + 1;
+            }
+
+            let remainder = workingRemainder;
+
+            if (i < 4) {
+                let quotient = quotient * 10 + digit;
+            } else {
+                if (~(digit < 5)) {
+                    let quotient = quotient + 1;
+                }
+            }
+
+            let i = i + 1;
+        }
+
+        return Float.new(quotient, -4);
+    }
+
+
+    function Float sin(Float x) {
+        var Float xSquared;
+        var Float power;
+        var Float sum;
+        var Float term;
+        var Float denominator;
+        var Float previousSum;
+        var Float previousPower;
+        var int i;
+        var Float factorial;
+        var Float previousFactorial;
+        var Float factorialMultiplier;
+        var int twoI;
+
+        let xSquared = Float.multiply(x, x);
+
+        if (xSquared = null) {
+            return null;
+        }
+
+        let sum = Float.new(x.getMantissa(), x.getExponent());
+        let power = Float.new(x.getMantissa(), x.getExponent());
+
+        let i = 0;
+        let factorial = Float.new(1, 0);
+
+        while (i < 4) {
+            let previousFactorial = factorial;
+            let twoI = 2 * i;
+            let factorialMultiplier = Float.new((twoI * twoI) + (twoI * 5) + 6, 0);
+            let factorial = Float.multiply(previousFactorial, factorialMultiplier);
+            
+            do previousFactorial.dispose();
+            do factorialMultiplier.dispose();
+
+            if (factorial = null) {
+                do power.dispose();
+                do xSquared.dispose();
+                return null;
+            }
+
+            let previousPower = power;
+            let power = Float.multiply(previousPower, xSquared);
+            do previousPower.dispose();
+
+            if (power = null) {
+                do factorial.dispose();
+                do sum.dispose();
+                do xSquared.dispose();
+                return null;
+            }
+
+            let term = Float.divide(power, factorial);
+
+            if (term = null) {
+                do factorial.dispose();
+                do sum.dispose();
+                do power.dispose();
+                do xSquared.dispose();
+                return null;
+            }
+
+            if ((i = 0) | (i = 2) | (i = 4) | (i = 8)) {
+                let previousSum = sum;
+                let sum = Float.subtract(previousSum, term);
+            } else {
+                let previousSum = sum;
+                let sum = Float.add(previousSum, term);
+            }
+
+            do previousSum.dispose();
+            do term.dispose();
+
+            if (sum = null) {
+                do factorial.dispose();
+                do power.dispose();
+                do xSquared.dispose();
+                return null;
+            }
+
+            let i = i + 1;
+        }
+
+        do power.dispose();
+        do xSquared.dispose();
+        do factorial.dispose();
+
+        return sum;
+    }
+}

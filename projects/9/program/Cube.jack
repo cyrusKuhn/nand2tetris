@@ -1,0 +1,133 @@
+
+class Cube {
+    field Matrix originalVertices;
+    field Matrix vertices;
+    field Array edges;
+
+    constructor Cube new() {
+        var Array originalData;
+        var Array rotatedData;
+        var int i;
+
+        var Float temp;
+
+        let originalData = Array.new(24);
+        let rotatedData = Array.new(24);
+
+        // X coordinates
+        let originalData[0] = Float.new(-1, 0);
+        let originalData[1] = Float.new(1, 0);
+        let originalData[2] = Float.new(1, 0);
+        let originalData[3] = Float.new(-1, 0);
+        let originalData[4] = Float.new(-1, 0);
+        let originalData[5] = Float.new(1, 0);
+        let originalData[6] = Float.new(1, 0);
+        let originalData[7] = Float.new(-1, 0);
+
+        // Y coordinates
+        let originalData[8] = Float.new(-1, 0);
+        let originalData[9] = Float.new(-1, 0);
+        let originalData[10] = Float.new(1, 0);
+        let originalData[11] = Float.new(1, 0);
+        let originalData[12] = Float.new(-1, 0);
+        let originalData[13] = Float.new(-1, 0);
+        let originalData[14] = Float.new(1, 0);
+        let originalData[15] = Float.new(1, 0);
+
+        // Z coordinates
+        let originalData[16] = Float.new(-1, 0);
+        let originalData[17] = Float.new(-1, 0);
+        let originalData[18] = Float.new(-1, 0);
+        let originalData[19] = Float.new(-1, 0);
+        let originalData[20] = Float.new(1, 0);
+        let originalData[21] = Float.new(1, 0);
+        let originalData[22] = Float.new(1, 0);
+        let originalData[23] = Float.new(1, 0);
+
+        let i = 0;
+        while (i < 24) {
+            let temp = originalData[i];
+            let rotatedData[i] = temp.copy();
+            let i = i + 1;
+        }
+
+        let originalVertices = Matrix.new(3, 8, originalData);
+        let vertices = Matrix.new(3, 8, rotatedData);
+
+        let edges = Array.new(24);
+
+        // Front face
+        let edges[0] = 0;
+        let edges[1] = 1;
+        let edges[2] = 1;
+        let edges[3] = 2;
+        let edges[4] = 2;
+        let edges[5] = 3;
+        let edges[6] = 3;
+        let edges[7] = 0;
+
+        // Back face
+        let edges[8] = 4;
+        let edges[9] = 5;
+        let edges[10] = 5;
+        let edges[11] = 6;
+        let edges[12] = 6;
+        let edges[13] = 7;
+        let edges[14] = 7;
+        let edges[15] = 4;
+
+        // Connecting edges
+        let edges[16] = 0;
+        let edges[17] = 4;
+        let edges[18] = 1;
+        let edges[19] = 5;
+        let edges[20] = 2;
+        let edges[21] = 6;
+        let edges[22] = 3;
+        let edges[23] = 7;
+
+        return this;
+    }
+
+    method Matrix getVertices() {
+        return vertices;
+    }
+
+    method int getEdge(int index) {
+        return edges[index];
+    }
+
+    method void rotateY(int s, int c) {
+        var int i;
+        var int x, z;
+        var int newX, newZ;
+        var Float temp;
+
+        let i = 0;
+
+        while (i < 8) {
+            let temp = originalVertices.p_get(i);
+            let x = temp.getMantissa();
+            let temp = originalVertices.p_get(16 + i);
+            let z = temp.getMantissa();
+
+            let newX = ((x * c) + (z * s)) / 1000;
+            let newZ = ((z * c) - (x * s)) / 1000;
+
+            do vertices.set(0, i, Float.new(newX, 0));
+            do vertices.set(2, i, Float.new(newZ, 0));
+
+            let i = i + 1;
+        }
+
+        return;
+    }
+
+    method void dispose() {
+        do originalVertices.dispose();
+        do vertices.dispose();
+        do edges.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}

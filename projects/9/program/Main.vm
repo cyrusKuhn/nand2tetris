@@ -1,0 +1,26 @@
+function Main.main 4
+call Cube.new 0
+pop local 0
+push constant 256
+push constant 128
+push constant 150
+push constant 5
+call Camera.new 4
+pop local 1
+push constant 50
+pop local 2
+push constant 999
+pop local 3
+call Screen.clearScreen 0
+pop temp 0
+push local 0
+push local 2
+push local 3
+call Cube.rotateY 3
+pop temp 0
+push local 1
+push local 0
+call Camera.render 2
+pop temp 0
+push constant 0
+return

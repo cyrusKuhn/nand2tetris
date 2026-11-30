@@ -1,0 +1,2293 @@
+function Float.new 0
+push constant 2
+call Memory.alloc 1
+pop pointer 0
+push argument 0
+pop this 0
+push argument 1
+pop this 1
+push pointer 0
+return
+function Float.getMantissa 0
+push argument 0
+pop pointer 0
+push this 0
+return
+function Float.getExponent 0
+push argument 0
+pop pointer 0
+push this 1
+return
+function Float.isZero 0
+push argument 0
+pop pointer 0
+push this 0
+push constant 0
+eq
+return
+function Float.p_normalize 0
+push argument 0
+pop pointer 0
+push this 0
+push constant 0
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+pop this 1
+push constant 0
+return
+label IF_FALSE0
+label WHILE_EXP0
+push this 0
+push this 0
+push constant 10
+call Math.divide 2
+push constant 10
+call Math.multiply 2
+sub
+push constant 0
+eq
+not
+if-goto WHILE_END0
+push pointer 0
+call Float.p_reducePrecision 1
+pop temp 0
+goto WHILE_EXP0
+label WHILE_END0
+push constant 0
+return
+function Float.p_reducePrecision 0
+push argument 0
+pop pointer 0
+push this 0
+push constant 10
+call Math.divide 2
+pop this 0
+push this 1
+push constant 1
+add
+pop this 1
+push constant 0
+return
+function Float.copy 0
+push argument 0
+pop pointer 0
+push this 0
+push this 1
+call Float.new 2
+return
+function Float.toString 7
+push argument 0
+pop pointer 0
+push constant 32
+call String.new 1
+pop local 0
+push this 0
+pop local 2
+push local 2
+push constant 0
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push local 0
+push constant 48
+call String.appendChar 2
+pop temp 0
+push local 0
+return
+label IF_FALSE0
+push local 2
+push constant 0
+lt
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push local 0
+push constant 45
+call String.appendChar 2
+pop temp 0
+push local 2
+neg
+pop local 2
+label IF_FALSE1
+push constant 10
+call String.new 1
+pop local 1
+push constant 0
+pop local 3
+label WHILE_EXP0
+push local 2
+push constant 0
+gt
+not
+if-goto WHILE_END0
+push local 1
+push constant 48
+push local 2
+push local 2
+push constant 10
+call Math.divide 2
+push constant 10
+call Math.multiply 2
+sub
+add
+call String.appendChar 2
+pop temp 0
+push local 2
+push constant 10
+call Math.divide 2
+pop local 2
+push local 3
+push constant 1
+add
+pop local 3
+goto WHILE_EXP0
+label WHILE_END0
+push local 3
+push this 1
+add
+pop local 5
+push local 5
+push constant 0
+gt
+not
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push local 0
+push constant 48
+call String.appendChar 2
+pop temp 0
+push local 0
+push constant 46
+call String.appendChar 2
+pop temp 0
+push constant 0
+pop local 4
+label WHILE_EXP1
+push local 4
+push constant 0
+lt
+push local 5
+sub
+not
+if-goto WHILE_END1
+push local 0
+push constant 48
+call String.appendChar 2
+pop temp 0
+push local 4
+push constant 1
+add
+pop local 4
+goto WHILE_EXP1
+label WHILE_END1
+push local 3
+push constant 1
+sub
+pop local 4
+label WHILE_EXP2
+push local 4
+push constant 0
+lt
+not
+not
+if-goto WHILE_END2
+push local 0
+push local 1
+push local 4
+call String.charAt 2
+call String.appendChar 2
+pop temp 0
+push local 4
+push constant 1
+sub
+pop local 4
+goto WHILE_EXP2
+label WHILE_END2
+goto IF_END2
+label IF_FALSE2
+push constant 0
+pop local 4
+label WHILE_EXP3
+push local 4
+push local 3
+lt
+not
+if-goto WHILE_END3
+push local 0
+push local 1
+push local 3
+push constant 1
+sub
+push local 4
+sub
+call String.charAt 2
+call String.appendChar 2
+pop temp 0
+push local 4
+push constant 1
+add
+pop local 6
+push local 6
+push local 5
+eq
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push local 5
+push local 3
+lt
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push local 0
+push constant 46
+call String.appendChar 2
+pop temp 0
+label IF_FALSE4
+label IF_FALSE3
+push local 4
+push constant 1
+add
+pop local 4
+goto WHILE_EXP3
+label WHILE_END3
+push local 5
+push local 3
+sub
+pop local 4
+label WHILE_EXP4
+push local 4
+push constant 0
+gt
+not
+if-goto WHILE_END4
+push local 0
+push constant 48
+call String.appendChar 2
+pop temp 0
+push local 4
+push constant 1
+sub
+pop local 4
+goto WHILE_EXP4
+label WHILE_END4
+label IF_END2
+push local 1
+call String.dispose 1
+pop temp 0
+push local 0
+return
+function Float.dispose 0
+push argument 0
+pop pointer 0
+push pointer 0
+call Memory.deAlloc 1
+pop temp 0
+push constant 0
+return
+function Float.add 9
+push argument 0
+call Float.getExponent 1
+pop local 0
+push argument 1
+call Float.getExponent 1
+push local 0
+lt
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push argument 1
+call Float.getExponent 1
+pop local 0
+label IF_FALSE0
+push argument 0
+call Float.getMantissa 1
+pop local 1
+push argument 1
+call Float.getMantissa 1
+pop local 2
+push argument 0
+call Float.getExponent 1
+pop local 3
+push argument 1
+call Float.getExponent 1
+pop local 4
+label WHILE_EXP0
+push local 3
+push local 0
+gt
+push local 4
+push local 0
+gt
+or
+not
+if-goto WHILE_END0
+push local 3
+push local 0
+gt
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push local 1
+push constant 3276
+gt
+push local 1
+push constant 3276
+neg
+lt
+or
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push local 3
+push constant 32767
+eq
+push local 4
+push constant 32767
+eq
+or
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push constant 0
+return
+label IF_FALSE3
+push local 1
+push constant 10
+call Math.divide 2
+pop local 1
+push local 2
+push constant 10
+call Math.divide 2
+pop local 2
+push local 3
+push constant 1
+add
+pop local 3
+push local 4
+push constant 1
+add
+pop local 4
+push local 0
+push constant 1
+add
+pop local 0
+goto IF_END2
+label IF_FALSE2
+push local 1
+push constant 10
+call Math.multiply 2
+pop local 1
+push local 3
+push constant 1
+sub
+pop local 3
+label IF_END2
+label IF_FALSE1
+push local 4
+push local 0
+gt
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push local 2
+push constant 3276
+gt
+push local 2
+push constant 3276
+neg
+lt
+or
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push local 3
+push constant 32767
+eq
+push local 4
+push constant 32767
+eq
+or
+if-goto IF_TRUE6
+goto IF_FALSE6
+label IF_TRUE6
+push constant 0
+return
+label IF_FALSE6
+push local 1
+push constant 10
+call Math.divide 2
+pop local 1
+push local 2
+push constant 10
+call Math.divide 2
+pop local 2
+push local 3
+push constant 1
+add
+pop local 3
+push local 4
+push constant 1
+add
+pop local 4
+push local 0
+push constant 1
+add
+pop local 0
+goto IF_END5
+label IF_FALSE5
+push local 2
+push constant 10
+call Math.multiply 2
+pop local 2
+push local 4
+push constant 1
+sub
+pop local 4
+label IF_END5
+label IF_FALSE4
+goto WHILE_EXP0
+label WHILE_END0
+push constant 0
+not
+pop local 8
+label WHILE_EXP1
+push local 8
+not
+if-goto WHILE_END1
+push constant 0
+pop local 8
+push local 1
+push constant 0
+gt
+if-goto IF_TRUE7
+goto IF_FALSE7
+label IF_TRUE7
+push local 2
+push constant 0
+gt
+if-goto IF_TRUE8
+goto IF_FALSE8
+label IF_TRUE8
+push constant 32767
+push local 2
+sub
+pop local 6
+push local 1
+push local 6
+gt
+if-goto IF_TRUE9
+goto IF_FALSE9
+label IF_TRUE9
+push constant 0
+not
+pop local 8
+label IF_FALSE9
+label IF_FALSE8
+label IF_FALSE7
+push local 1
+push constant 0
+lt
+if-goto IF_TRUE10
+goto IF_FALSE10
+label IF_TRUE10
+push local 2
+push constant 0
+lt
+if-goto IF_TRUE11
+goto IF_FALSE11
+label IF_TRUE11
+push constant 32767
+neg
+push local 2
+sub
+pop local 7
+push local 1
+push local 7
+lt
+if-goto IF_TRUE12
+goto IF_FALSE12
+label IF_TRUE12
+push constant 0
+not
+pop local 8
+label IF_FALSE12
+label IF_FALSE11
+label IF_FALSE10
+push local 8
+if-goto IF_TRUE13
+goto IF_FALSE13
+label IF_TRUE13
+push local 0
+push constant 32767
+eq
+if-goto IF_TRUE14
+goto IF_FALSE14
+label IF_TRUE14
+push constant 0
+return
+label IF_FALSE14
+push local 1
+push constant 10
+call Math.divide 2
+pop local 1
+push local 2
+push constant 10
+call Math.divide 2
+pop local 2
+push local 0
+push constant 1
+add
+pop local 0
+label IF_FALSE13
+goto WHILE_EXP1
+label WHILE_END1
+push local 1
+push local 2
+add
+push local 0
+call Float.new 2
+pop local 5
+push local 5
+call Float.p_normalize 1
+pop temp 0
+push local 5
+return
+function Float.subtract 2
+push constant 0
+push argument 1
+call Float.getMantissa 1
+sub
+push argument 1
+call Float.getExponent 1
+call Float.new 2
+pop local 0
+push argument 0
+push local 0
+call Float.add 2
+pop local 1
+push local 0
+call Float.dispose 1
+pop temp 0
+push local 1
+return
+function Float.multiply 7
+push argument 0
+call Float.getExponent 1
+push constant 0
+gt
+push argument 1
+call Float.getExponent 1
+and
+push constant 32767
+gt
+push argument 0
+call Float.getExponent 1
+sub
+push argument 0
+call Float.getExponent 1
+push constant 0
+lt
+push argument 1
+call Float.getExponent 1
+and
+push constant 32767
+neg
+lt
+push argument 0
+call Float.getExponent 1
+sub
+or
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push argument 0
+call Float.getExponent 1
+push argument 1
+call Float.getExponent 1
+add
+pop local 1
+push argument 0
+call Float.getMantissa 1
+pop local 3
+push argument 1
+call Float.getMantissa 1
+pop local 4
+push local 3
+push constant 0
+eq
+push local 4
+or
+push constant 0
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE1
+push constant 0
+not
+pop local 6
+label WHILE_EXP0
+push local 6
+not
+if-goto WHILE_END0
+push constant 0
+pop local 6
+push local 3
+push constant 0
+gt
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push local 4
+push constant 0
+gt
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push local 4
+push constant 0
+eq
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE4
+push constant 32767
+push local 4
+call Math.divide 2
+pop local 5
+push local 3
+push local 5
+gt
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push constant 0
+not
+pop local 6
+label IF_FALSE5
+goto IF_END3
+label IF_FALSE3
+push constant 0
+push local 4
+sub
+pop local 5
+push local 5
+push constant 0
+eq
+if-goto IF_TRUE6
+goto IF_FALSE6
+label IF_TRUE6
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE6
+push constant 32767
+push local 5
+call Math.divide 2
+pop local 5
+push constant 0
+push local 5
+sub
+pop local 5
+push local 3
+push local 5
+gt
+if-goto IF_TRUE7
+goto IF_FALSE7
+label IF_TRUE7
+push constant 0
+not
+pop local 6
+label IF_FALSE7
+label IF_END3
+goto IF_END2
+label IF_FALSE2
+push local 4
+push constant 0
+gt
+if-goto IF_TRUE8
+goto IF_FALSE8
+label IF_TRUE8
+push local 4
+push constant 0
+eq
+if-goto IF_TRUE9
+goto IF_FALSE9
+label IF_TRUE9
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE9
+push constant 32767
+push local 4
+call Math.divide 2
+pop local 5
+push constant 0
+push local 5
+sub
+pop local 5
+push local 3
+push local 5
+lt
+if-goto IF_TRUE10
+goto IF_FALSE10
+label IF_TRUE10
+push constant 0
+not
+pop local 6
+label IF_FALSE10
+goto IF_END8
+label IF_FALSE8
+push constant 0
+push local 4
+sub
+pop local 5
+push local 5
+push constant 0
+eq
+if-goto IF_TRUE11
+goto IF_FALSE11
+label IF_TRUE11
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE11
+push constant 32767
+push local 5
+call Math.divide 2
+pop local 5
+push local 3
+push local 5
+lt
+if-goto IF_TRUE12
+goto IF_FALSE12
+label IF_TRUE12
+push constant 0
+not
+pop local 6
+label IF_FALSE12
+label IF_END8
+label IF_END2
+push local 6
+if-goto IF_TRUE13
+goto IF_FALSE13
+label IF_TRUE13
+push local 1
+push constant 32767
+eq
+if-goto IF_TRUE14
+goto IF_FALSE14
+label IF_TRUE14
+push constant 0
+return
+label IF_FALSE14
+push local 3
+push constant 10
+call Math.divide 2
+pop local 3
+push local 4
+push constant 10
+call Math.divide 2
+pop local 4
+push local 1
+push constant 2
+add
+pop local 1
+push local 3
+push constant 0
+eq
+push local 4
+push constant 0
+eq
+or
+if-goto IF_TRUE15
+goto IF_FALSE15
+label IF_TRUE15
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE15
+label IF_FALSE13
+goto WHILE_EXP0
+label WHILE_END0
+push local 3
+push local 4
+call Math.multiply 2
+pop local 0
+push local 0
+push local 1
+call Float.new 2
+pop local 2
+push local 2
+call Float.p_normalize 1
+pop temp 0
+push local 2
+return
+function Float.divide 16
+push argument 0
+call Float.getMantissa 1
+call Math.abs 1
+pop local 0
+push argument 1
+call Float.getMantissa 1
+call Math.abs 1
+pop local 1
+push local 1
+push constant 0
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push local 0
+push constant 0
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+push constant 0
+call Float.new 2
+return
+label IF_FALSE1
+push constant 1
+pop local 12
+push argument 0
+call Float.getMantissa 1
+push constant 0
+lt
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 0
+push local 12
+sub
+pop local 12
+label IF_FALSE2
+push argument 1
+call Float.getMantissa 1
+push constant 0
+lt
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push constant 0
+push local 12
+sub
+pop local 12
+label IF_FALSE3
+push local 0
+push local 1
+call Math.divide 2
+pop local 2
+push local 0
+push local 2
+push local 1
+call Math.multiply 2
+sub
+pop local 3
+push local 2
+pop local 9
+push argument 0
+call Float.getExponent 1
+push argument 1
+call Float.getExponent 1
+sub
+pop local 10
+push constant 0
+pop local 13
+push constant 0
+pop local 11
+push local 2
+push constant 0
+gt
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push constant 0
+not
+pop local 13
+push local 2
+call Float.p_digitCount 1
+pop local 11
+label IF_FALSE4
+label WHILE_EXP0
+push local 11
+push constant 5
+lt
+not
+if-goto WHILE_END0
+push local 3
+push constant 0
+eq
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push constant 5
+pop local 11
+goto IF_END5
+label IF_FALSE5
+push local 3
+pop local 4
+push constant 0
+pop local 5
+push constant 0
+pop local 7
+push constant 0
+pop local 8
+label WHILE_EXP1
+push local 8
+push constant 10
+lt
+not
+if-goto WHILE_END1
+push local 1
+push local 4
+sub
+pop local 6
+push local 5
+push local 6
+lt
+if-goto IF_TRUE6
+goto IF_FALSE6
+label IF_TRUE6
+push local 5
+push local 4
+add
+pop local 5
+goto IF_END6
+label IF_FALSE6
+push local 5
+push local 6
+sub
+pop local 5
+push local 7
+push constant 1
+add
+pop local 7
+label IF_END6
+push local 8
+push constant 1
+add
+pop local 8
+goto WHILE_EXP1
+label WHILE_END1
+push local 5
+pop local 3
+push constant 32767
+push local 7
+sub
+push constant 10
+call Math.divide 2
+pop local 6
+push constant 0
+not
+pop local 14
+push local 9
+push local 6
+gt
+if-goto IF_TRUE7
+goto IF_FALSE7
+label IF_TRUE7
+push constant 0
+pop local 14
+label IF_FALSE7
+push local 14
+not
+if-goto IF_TRUE8
+goto IF_FALSE8
+label IF_TRUE8
+push constant 5
+pop local 11
+goto IF_END8
+label IF_FALSE8
+push local 9
+push constant 10
+call Math.multiply 2
+push local 7
+add
+pop local 9
+push local 10
+push constant 1
+sub
+pop local 10
+push local 13
+if-goto IF_TRUE9
+goto IF_FALSE9
+label IF_TRUE9
+push local 11
+push constant 1
+add
+pop local 11
+goto IF_END9
+label IF_FALSE9
+push local 7
+push constant 0
+gt
+if-goto IF_TRUE10
+goto IF_FALSE10
+label IF_TRUE10
+push constant 0
+not
+pop local 13
+push constant 1
+pop local 11
+label IF_FALSE10
+label IF_END9
+label IF_END8
+label IF_END5
+goto WHILE_EXP0
+label WHILE_END0
+push local 9
+push local 12
+call Math.multiply 2
+pop local 9
+push local 9
+push local 10
+call Float.new 2
+pop local 15
+push local 15
+call Float.p_normalize 1
+pop temp 0
+push local 15
+return
+function Float.p_getDivisionPrecision 2
+push constant 0
+pop local 0
+push constant 1
+pop local 1
+label WHILE_EXP0
+push local 0
+push constant 3
+lt
+not
+if-goto WHILE_END0
+push argument 0
+push constant 32767
+push local 1
+push constant 10
+call Math.multiply 2
+call Math.divide 2
+gt
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push local 0
+return
+label IF_FALSE0
+push local 1
+push constant 10
+call Math.multiply 2
+pop local 1
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP0
+label WHILE_END0
+push local 0
+return
+function Float.p_powerOfTen 2
+push constant 1
+pop local 0
+push constant 0
+pop local 1
+label WHILE_EXP0
+push local 1
+push argument 0
+lt
+not
+if-goto WHILE_END0
+push local 0
+push constant 10
+call Math.multiply 2
+pop local 0
+push local 1
+push constant 1
+add
+pop local 1
+goto WHILE_EXP0
+label WHILE_END0
+push local 0
+return
+function Float.compare 10
+push argument 0
+call Float.getMantissa 1
+pop local 0
+push argument 1
+call Float.getMantissa 1
+pop local 1
+push local 0
+push constant 0
+eq
+push local 1
+push constant 0
+eq
+and
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push local 1
+push constant 0
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push local 0
+push constant 0
+gt
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 1
+return
+goto IF_END2
+label IF_FALSE2
+push constant 1
+neg
+return
+label IF_END2
+label IF_FALSE1
+push local 0
+push constant 0
+eq
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push local 1
+push constant 0
+gt
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push constant 1
+neg
+return
+goto IF_END4
+label IF_FALSE4
+push constant 1
+return
+label IF_END4
+label IF_FALSE3
+push local 0
+push constant 0
+lt
+push local 1
+push constant 0
+gt
+and
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push constant 1
+neg
+return
+label IF_FALSE5
+push local 0
+push constant 0
+gt
+push local 1
+push constant 0
+lt
+and
+if-goto IF_TRUE6
+goto IF_FALSE6
+label IF_TRUE6
+push constant 1
+return
+label IF_FALSE6
+push local 0
+call Float.p_digitCount 1
+pop local 2
+push local 1
+call Float.p_digitCount 1
+pop local 3
+push argument 0
+call Float.getExponent 1
+pop local 4
+push argument 1
+call Float.getExponent 1
+pop local 5
+push local 4
+push local 5
+gt
+if-goto IF_TRUE7
+goto IF_FALSE7
+label IF_TRUE7
+push local 5
+push constant 32763
+gt
+not
+if-goto IF_TRUE8
+goto IF_FALSE8
+label IF_TRUE8
+push local 4
+push local 5
+push constant 4
+add
+gt
+if-goto IF_TRUE9
+goto IF_FALSE9
+label IF_TRUE9
+push local 0
+push constant 0
+lt
+if-goto IF_TRUE10
+goto IF_FALSE10
+label IF_TRUE10
+push constant 1
+neg
+return
+label IF_FALSE10
+push constant 1
+return
+label IF_FALSE9
+label IF_FALSE8
+label IF_FALSE7
+push local 4
+push local 5
+lt
+if-goto IF_TRUE11
+goto IF_FALSE11
+label IF_TRUE11
+push local 4
+push constant 32763
+gt
+not
+if-goto IF_TRUE12
+goto IF_FALSE12
+label IF_TRUE12
+push local 5
+push local 4
+push constant 4
+add
+gt
+if-goto IF_TRUE13
+goto IF_FALSE13
+label IF_TRUE13
+push local 0
+push constant 0
+lt
+if-goto IF_TRUE14
+goto IF_FALSE14
+label IF_TRUE14
+push constant 1
+return
+label IF_FALSE14
+push constant 1
+neg
+return
+label IF_FALSE13
+label IF_FALSE12
+label IF_FALSE11
+push local 4
+push local 5
+sub
+push local 2
+push local 3
+sub
+add
+pop local 6
+push local 6
+push constant 0
+gt
+if-goto IF_TRUE15
+goto IF_FALSE15
+label IF_TRUE15
+push local 0
+push constant 0
+lt
+if-goto IF_TRUE16
+goto IF_FALSE16
+label IF_TRUE16
+push constant 1
+neg
+return
+label IF_FALSE16
+push constant 1
+return
+label IF_FALSE15
+push local 6
+push constant 0
+lt
+if-goto IF_TRUE17
+goto IF_FALSE17
+label IF_TRUE17
+push local 0
+push constant 0
+lt
+if-goto IF_TRUE18
+goto IF_FALSE18
+label IF_TRUE18
+push constant 1
+return
+label IF_FALSE18
+push constant 1
+neg
+return
+label IF_FALSE17
+push constant 0
+pop local 7
+label WHILE_EXP0
+push local 7
+push constant 5
+lt
+not
+if-goto WHILE_END0
+push local 0
+push local 2
+push local 7
+call Float.p_digitAt 3
+pop local 8
+push local 1
+push local 3
+push local 7
+call Float.p_digitAt 3
+pop local 9
+push local 8
+push local 9
+gt
+if-goto IF_TRUE19
+goto IF_FALSE19
+label IF_TRUE19
+push local 0
+push constant 0
+lt
+if-goto IF_TRUE20
+goto IF_FALSE20
+label IF_TRUE20
+push constant 1
+neg
+return
+label IF_FALSE20
+push constant 1
+return
+label IF_FALSE19
+push local 8
+push local 9
+lt
+if-goto IF_TRUE21
+goto IF_FALSE21
+label IF_TRUE21
+push local 0
+push constant 0
+lt
+if-goto IF_TRUE22
+goto IF_FALSE22
+label IF_TRUE22
+push constant 1
+return
+label IF_FALSE22
+push constant 1
+neg
+return
+label IF_FALSE21
+push local 7
+push constant 1
+add
+pop local 7
+goto WHILE_EXP0
+label WHILE_END0
+push constant 0
+return
+function Float.p_digitCount 1
+push argument 0
+call Math.abs 1
+pop argument 0
+push constant 1
+pop local 0
+label WHILE_EXP0
+push argument 0
+push constant 10
+lt
+not
+not
+if-goto WHILE_END0
+push argument 0
+push constant 10
+call Math.divide 2
+pop argument 0
+push local 0
+push constant 1
+add
+pop local 0
+goto WHILE_EXP0
+label WHILE_END0
+push local 0
+return
+function Float.p_digitAt 2
+push argument 2
+push argument 1
+lt
+not
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push argument 1
+push argument 2
+sub
+push constant 1
+sub
+call Float.p_powerOfTen 1
+pop local 0
+push argument 0
+call Math.abs 1
+push local 0
+call Math.divide 2
+pop local 1
+push local 1
+push local 1
+push constant 10
+call Math.divide 2
+push constant 10
+call Math.multiply 2
+sub
+return
+function Float.equals 0
+push argument 0
+call Float.getMantissa 1
+push argument 1
+call Float.getMantissa 1
+eq
+push argument 0
+call Float.getExponent 1
+and
+push argument 1
+call Float.getExponent 1
+eq
+return
+function Float.pi 0
+push constant 31416
+push constant 4
+neg
+call Float.new 2
+return
+function Float.e 0
+push constant 27183
+push constant 4
+neg
+call Float.new 2
+return
+function Float.ln2 0
+push constant 6931
+push constant 4
+neg
+call Float.new 2
+return
+function Float.ln10 0
+push constant 23026
+push constant 4
+neg
+call Float.new 2
+return
+function Float.ln 31
+push argument 0
+call Float.getMantissa 1
+push constant 0
+gt
+not
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push argument 0
+call Float.getMantissa 1
+pop local 0
+push constant 1
+pop local 1
+push local 0
+pop local 2
+label WHILE_EXP0
+push local 2
+push constant 10
+lt
+not
+not
+if-goto WHILE_END0
+push local 2
+push constant 10
+call Math.divide 2
+pop local 2
+push local 1
+push constant 1
+add
+pop local 1
+goto WHILE_EXP0
+label WHILE_END0
+push argument 0
+call Float.getExponent 1
+push constant 32767
+gt
+push local 1
+push constant 1
+sub
+sub
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+return
+label IF_FALSE1
+push argument 0
+call Float.getExponent 1
+push local 1
+add
+push constant 1
+sub
+pop local 3
+push local 3
+push constant 32767
+neg
+lt
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 0
+return
+label IF_FALSE2
+push local 0
+push constant 0
+push local 1
+push constant 1
+sub
+sub
+call Float.new 2
+pop local 10
+push constant 2
+push constant 0
+call Float.new 2
+pop local 12
+push constant 0
+pop local 4
+label WHILE_EXP1
+push local 10
+push local 12
+call Float.compare 2
+push constant 0
+lt
+not
+not
+if-goto WHILE_END1
+push local 10
+pop local 11
+push local 11
+push local 12
+call Float.divide 2
+pop local 10
+push local 11
+call Float.dispose 1
+pop temp 0
+push local 10
+push constant 0
+eq
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE3
+push local 4
+push constant 1
+add
+pop local 4
+goto WHILE_EXP1
+label WHILE_END1
+push constant 0
+push local 10
+call Float.getExponent 1
+sub
+call Float.p_powerOfTen 1
+pop local 5
+push local 5
+push constant 0
+lt
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE4
+push local 10
+call Float.getMantissa 1
+push local 5
+sub
+pop local 6
+push local 10
+call Float.getMantissa 1
+push local 5
+add
+pop local 7
+push local 6
+push local 7
+call Float.p_ratio4 2
+pop local 13
+push local 13
+push constant 0
+eq
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE5
+push local 13
+push local 13
+call Float.multiply 2
+pop local 14
+push local 13
+call Float.dispose 1
+pop temp 0
+push local 14
+push constant 0
+eq
+if-goto IF_TRUE6
+goto IF_FALSE6
+label IF_TRUE6
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE6
+push local 6
+push local 7
+call Float.p_ratio4 2
+pop local 15
+push constant 0
+push constant 0
+call Float.new 2
+pop local 19
+push constant 1
+pop local 8
+push constant 0
+pop local 9
+label WHILE_EXP2
+push local 9
+push constant 5
+lt
+not
+if-goto WHILE_END2
+push local 8
+push constant 0
+call Float.new 2
+pop local 18
+push local 15
+push local 18
+call Float.divide 2
+pop local 17
+push local 18
+call Float.dispose 1
+pop temp 0
+push local 17
+push constant 0
+eq
+if-goto IF_TRUE7
+goto IF_FALSE7
+label IF_TRUE7
+push local 15
+call Float.dispose 1
+pop temp 0
+push local 19
+call Float.dispose 1
+pop temp 0
+push local 14
+call Float.dispose 1
+pop temp 0
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE7
+push local 19
+pop local 20
+push local 20
+push local 17
+call Float.add 2
+pop local 19
+push local 20
+call Float.dispose 1
+pop temp 0
+push local 17
+call Float.dispose 1
+pop temp 0
+push local 19
+push constant 0
+eq
+if-goto IF_TRUE8
+goto IF_FALSE8
+label IF_TRUE8
+push local 15
+call Float.dispose 1
+pop temp 0
+push local 14
+call Float.dispose 1
+pop temp 0
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE8
+push local 9
+push constant 4
+lt
+if-goto IF_TRUE9
+goto IF_FALSE9
+label IF_TRUE9
+push local 15
+pop local 16
+push local 16
+push local 14
+call Float.multiply 2
+pop local 15
+push local 16
+call Float.dispose 1
+pop temp 0
+push local 15
+push constant 0
+eq
+if-goto IF_TRUE10
+goto IF_FALSE10
+label IF_TRUE10
+push local 19
+call Float.dispose 1
+pop temp 0
+push local 14
+call Float.dispose 1
+pop temp 0
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE10
+label IF_FALSE9
+push local 8
+push constant 2
+add
+pop local 8
+push local 9
+push constant 1
+add
+pop local 9
+goto WHILE_EXP2
+label WHILE_END2
+push constant 2
+push constant 0
+call Float.new 2
+pop local 24
+push local 19
+push local 24
+call Float.multiply 2
+pop local 21
+push local 24
+call Float.dispose 1
+pop temp 0
+push local 19
+call Float.dispose 1
+pop temp 0
+push local 15
+call Float.dispose 1
+pop temp 0
+push local 14
+call Float.dispose 1
+pop temp 0
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 12
+call Float.dispose 1
+pop temp 0
+push local 21
+push constant 0
+eq
+if-goto IF_TRUE11
+goto IF_FALSE11
+label IF_TRUE11
+push constant 0
+return
+label IF_FALSE11
+push local 4
+push constant 0
+call Float.new 2
+pop local 25
+call Float.ln2 0
+pop local 26
+push local 25
+push local 26
+call Float.multiply 2
+pop local 22
+push local 25
+call Float.dispose 1
+pop temp 0
+push local 26
+call Float.dispose 1
+pop temp 0
+push local 22
+push constant 0
+eq
+if-goto IF_TRUE12
+goto IF_FALSE12
+label IF_TRUE12
+push local 21
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE12
+push local 3
+push constant 0
+call Float.new 2
+pop local 27
+call Float.ln10 0
+pop local 28
+push local 27
+push local 28
+call Float.multiply 2
+pop local 23
+push local 27
+call Float.dispose 1
+pop temp 0
+push local 28
+call Float.dispose 1
+pop temp 0
+push local 23
+push constant 0
+eq
+if-goto IF_TRUE13
+goto IF_FALSE13
+label IF_TRUE13
+push local 21
+call Float.dispose 1
+pop temp 0
+push local 22
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE13
+push local 21
+push local 22
+call Float.add 2
+pop local 29
+push local 21
+call Float.dispose 1
+pop temp 0
+push local 22
+call Float.dispose 1
+pop temp 0
+push local 29
+push constant 0
+eq
+if-goto IF_TRUE14
+goto IF_FALSE14
+label IF_TRUE14
+push local 23
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE14
+push local 29
+pop local 30
+push local 30
+push local 23
+call Float.add 2
+pop local 29
+push local 30
+call Float.dispose 1
+pop temp 0
+push local 23
+call Float.dispose 1
+pop temp 0
+push local 29
+return
+function Float.p_ratio4 7
+push argument 1
+push constant 0
+gt
+not
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push argument 0
+push constant 0
+lt
+push argument 0
+push argument 1
+lt
+not
+or
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 0
+return
+label IF_FALSE1
+push argument 0
+pop local 0
+push constant 0
+pop local 4
+push constant 0
+pop local 5
+label WHILE_EXP0
+push local 5
+push constant 5
+lt
+not
+if-goto WHILE_END0
+push local 0
+pop local 1
+push constant 0
+pop local 2
+push constant 0
+pop local 3
+push constant 0
+pop local 6
+label WHILE_EXP1
+push local 6
+push constant 10
+lt
+not
+if-goto WHILE_END1
+push local 2
+push argument 1
+push local 1
+sub
+lt
+not
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push local 2
+push argument 1
+push local 1
+sub
+sub
+pop local 2
+push local 3
+push constant 1
+add
+pop local 3
+goto IF_END2
+label IF_FALSE2
+push local 2
+push local 1
+add
+pop local 2
+label IF_END2
+push local 6
+push constant 1
+add
+pop local 6
+goto WHILE_EXP1
+label WHILE_END1
+push local 2
+pop local 0
+push local 5
+push constant 4
+lt
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push local 4
+push constant 10
+call Math.multiply 2
+push local 3
+add
+pop local 4
+goto IF_END3
+label IF_FALSE3
+push local 3
+push constant 5
+lt
+not
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push local 4
+push constant 1
+add
+pop local 4
+label IF_FALSE4
+label IF_END3
+push local 5
+push constant 1
+add
+pop local 5
+goto WHILE_EXP0
+label WHILE_END0
+push local 4
+push constant 4
+neg
+call Float.new 2
+return
+function Float.sin 12
+push argument 0
+push argument 0
+call Float.multiply 2
+pop local 0
+push local 0
+push constant 0
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+return
+label IF_FALSE0
+push argument 0
+call Float.getMantissa 1
+push argument 0
+call Float.getExponent 1
+call Float.new 2
+pop local 2
+push argument 0
+call Float.getMantissa 1
+push argument 0
+call Float.getExponent 1
+call Float.new 2
+pop local 1
+push constant 0
+pop local 7
+push constant 1
+push constant 0
+call Float.new 2
+pop local 8
+label WHILE_EXP0
+push local 7
+push constant 4
+lt
+not
+if-goto WHILE_END0
+push local 8
+pop local 9
+push constant 2
+push local 7
+call Math.multiply 2
+pop local 11
+push local 11
+push local 11
+call Math.multiply 2
+push local 11
+push constant 5
+call Math.multiply 2
+add
+push constant 6
+add
+push constant 0
+call Float.new 2
+pop local 10
+push local 9
+push local 10
+call Float.multiply 2
+pop local 8
+push local 9
+call Float.dispose 1
+pop temp 0
+push local 10
+call Float.dispose 1
+pop temp 0
+push local 8
+push constant 0
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push local 1
+call Float.dispose 1
+pop temp 0
+push local 0
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE1
+push local 1
+pop local 6
+push local 6
+push local 0
+call Float.multiply 2
+pop local 1
+push local 6
+call Float.dispose 1
+pop temp 0
+push local 1
+push constant 0
+eq
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push local 8
+call Float.dispose 1
+pop temp 0
+push local 2
+call Float.dispose 1
+pop temp 0
+push local 0
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE2
+push local 1
+push local 8
+call Float.divide 2
+pop local 3
+push local 3
+push constant 0
+eq
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push local 8
+call Float.dispose 1
+pop temp 0
+push local 2
+call Float.dispose 1
+pop temp 0
+push local 1
+call Float.dispose 1
+pop temp 0
+push local 0
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE3
+push local 7
+push constant 0
+eq
+push local 7
+push constant 2
+eq
+or
+push local 7
+push constant 4
+eq
+or
+push local 7
+push constant 8
+eq
+or
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push local 2
+pop local 5
+push local 5
+push local 3
+call Float.subtract 2
+pop local 2
+goto IF_END4
+label IF_FALSE4
+push local 2
+pop local 5
+push local 5
+push local 3
+call Float.add 2
+pop local 2
+label IF_END4
+push local 5
+call Float.dispose 1
+pop temp 0
+push local 3
+call Float.dispose 1
+pop temp 0
+push local 2
+push constant 0
+eq
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push local 8
+call Float.dispose 1
+pop temp 0
+push local 1
+call Float.dispose 1
+pop temp 0
+push local 0
+call Float.dispose 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE5
+push local 7
+push constant 1
+add
+pop local 7
+goto WHILE_EXP0
+label WHILE_END0
+push local 1
+call Float.dispose 1
+pop temp 0
+push local 0
+call Float.dispose 1
+pop temp 0
+push local 8
+call Float.dispose 1
+pop temp 0
+push local 2
+return

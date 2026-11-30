@@ -1,0 +1,378 @@
+class Matrix {
+    field Array values;
+    field int nRows;
+    field int nCols;
+
+    constructor Matrix new(int rows, int cols, Array data) {
+        let values = data;
+        let nRows = rows;
+        let nCols = cols;
+
+        return this;
+    }
+
+
+    method int getRowCount() {
+        return nRows;
+    }
+
+    method int getColumnCount() {
+        return nCols;
+    }
+
+
+    method Float get(int row, int col) {
+        return values[(row * nCols) + col];
+    }
+
+    method Float p_get(int index) {
+        return values[index];
+    }
+
+    method void set(int row, int col, Float value) {
+        var Float temp;
+        let temp = values[(row * nCols) + col];
+        do temp.dispose();
+        let values[(row * nCols) + col] = value;
+        return;
+    }
+
+    method void p_swap(int i, int j) {
+        var Array temp;
+        var int k;
+
+        let temp = Array.new(nCols);
+
+        let k = 0;
+        while (k < nCols) {
+            let temp[k] = values[(i * nCols) + k];
+            let k = k + 1;
+        }
+
+        let k = 0;
+        while (k < nCols) {
+            let values[(i * nCols) + k] = values[(j * nCols) + k];
+            let k = k + 1;
+        }
+
+        let k = 0;
+        while (k < nCols) {
+            let values[(j * nCols) + k] = temp[k];
+            let k = k + 1;
+        }
+
+        do temp.dispose();
+        return;
+    }
+
+    method void dispose() {
+        var int i;
+        var Float temp;
+
+        let i = 0;
+        while (i < (nRows * nCols)) {
+            let temp = values[i];
+            do temp.dispose();
+            let i = i + 1;
+        }
+
+        do values.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method String toString() {
+        var String result;
+        var String element;
+        var Float temp;
+        var int i, j, k;
+        var int length;
+
+        let result = String.new(nRows * nCols * 12 + nRows);
+
+        let i = 0;
+        while (i < nRows) {
+            let j = 0;
+            while (j < nCols) {
+                let temp = values[(i * nCols) + j];
+                let element = temp.toString();
+
+                let k = 0;
+                let length = element.length();
+                while (k < length) {
+                    do result.appendChar(element.charAt(k));
+                    let k = k + 1;
+                }
+                do element.dispose();
+
+                if (j < (nCols - 1)) {
+                    do result.appendChar(32);
+                }
+
+                let j = j + 1;
+            }
+
+            if (i < (nRows - 1)) {
+                do result.appendChar(44);
+            }
+
+            let i = i + 1;
+        }
+
+        return result;
+    }
+
+
+    function Matrix add(Matrix a, Matrix b) {
+        var Array newValues;
+        var int rows, cols;
+        var int i;
+
+        if (~(a.getRowCount() = b.getRowCount() & a.getColumnCount() = b.getColumnCount())) {
+            return null;
+        }
+
+        let rows = a.getRowCount();
+        let cols = a.getColumnCount();
+
+        let newValues = Array.new(rows * cols);
+
+        let i = 0;
+        while (i < (rows * cols)) {
+            let newValues[i] = Float.add(a.p_get(i), b.p_get(i));
+            let i = i + 1;
+        }
+
+        return Matrix.new(rows, cols, newValues);
+    }
+
+    function Matrix scale(Float scalar, Matrix a) {
+        var Array newValues;
+        var int rows, cols;
+        var int i;
+
+        let rows = a.getRowCount();
+        let cols = a.getColumnCount();
+
+        let newValues = Array.new(rows * cols);
+
+        let i = 0;
+        while (i < (rows * cols)) {
+            let newValues[i] = Float.multiply(scalar, a.p_get(i));
+            let i = i + 1;
+        }
+
+        return Matrix.new(rows, cols, newValues);
+    }
+
+    function Matrix multiply(Matrix a, Matrix b) {
+        var Array newValues;
+        var int rows, cols, inner;
+        var int i, j, k;
+        var Float sum, product, nextSum;
+
+        let rows = a.getRowCount();
+        let inner = a.getColumnCount();
+        let cols = b.getColumnCount();
+
+        if (~(inner = b.getRowCount())) {
+            return null;
+        }
+
+        let newValues = Array.new(rows * cols);
+        
+        let i = 0; 
+        while (i < rows) {
+            let j = 0;
+            while (j < cols) {
+                let sum = Float.multiply(a.get(i, 0), b.get(0, j));
+
+                let k = 1;
+                while (k < inner) {
+                    let product = Float.multiply(a.get(i, k), b.get(k, j));
+                    let nextSum = Float.add(sum, product);
+
+                    do sum.dispose();
+                    do product.dispose();
+
+                    let sum = nextSum;
+                    let k = k + 1;
+                }
+
+                let newValues[(i * cols) + j] = sum;
+                let j = j + 1;
+            }
+
+            let i = i + 1;
+        }
+
+        return Matrix.new(rows, cols, newValues);
+    }
+
+    function Matrix rref(Matrix a) {
+        var Float temp;
+        var Matrix result;
+        var Array newValues;
+        var int lead;
+        var int rows, cols;
+        var int r, i, j;
+        var Float pivot, factor, product, difference;
+        var boolean found;
+
+        let rows = a.getRowCount();
+        let cols = a.getColumnCount();
+
+        let newValues = Array.new(rows * cols);
+
+        let i = 0;
+        while (i < (rows * cols)) {
+            let temp = a.p_get(i);
+            let newValues[i] = temp.copy();
+            let i = i + 1;
+        }
+
+        let result = Matrix.new(rows, cols, newValues);
+
+        let lead = 0;
+        let r = 0;
+
+        while ((r < rows) & (lead < cols)) {
+            let i = r;
+            let found = false;
+
+            while ((i < rows) & (~found)) {
+                let temp = result.get(i, lead);
+                if (~(temp.isZero())) {
+                    let found = true;
+                } else {
+                    let i = i + 1;
+                }
+            }
+
+            if (found) {
+                do result.p_swap(i, r);
+                let temp = result.get(r, lead);
+                let pivot = temp.copy();
+
+                let j = 0;
+                while (j < cols) {
+                    let factor = Float.divide(result.get(r, j), pivot);
+                    do result.set(r, j, factor);
+                    let j = j + 1;
+                }
+
+                let i = 0;
+                while (i < rows) {
+                    if (~(i = r)) {
+                        let temp = result.get(i, lead);
+                        let factor = temp.copy();
+                        let j = 0;
+                        while (j < cols) {
+                            let product = Float.multiply(factor, result.get(r, j));
+                            let difference = Float.subtract(result.get(i, j), product);
+
+                            do product.dispose();
+                            do result.set(i, j, difference);
+                            let j = j + 1;
+                        }
+
+                        do factor.dispose();
+                    }
+
+                    let i = i + 1;
+                }
+
+                let r = r + 1;
+            }
+            let lead = lead + 1;
+        }
+        return result;
+    }
+
+    function Matrix invert(Matrix a) {
+        var int n;
+        var int i, j;
+        var Array newValues;
+        var Matrix augmented;
+        var Matrix reduced;
+        var Float zero, one;
+        var Float temp;
+
+        let n = a.getRowCount();
+        if (~(n = a.getColumnCount())) {
+            return null;
+        }
+
+        let newValues = Array.new(n * 2 * n);
+
+        let zero = Float.new(0, 0);
+        let one = Float.new(1, 0);
+
+        let i = 0;
+        while (i < n) {
+            let j = 0;
+            while (j < n) {
+                let temp = a.get(i, j);
+                let newValues[(i * 2 * n) + j] = temp.copy();
+                if (i = j) {
+                    let newValues[(i * 2 * n) + n + j] = one.copy();
+                } else {
+                    let newValues[(i * 2 * n) + n + j] = zero.copy();
+                }
+
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        do zero.dispose();
+        do one.dispose();
+
+        let augmented = Matrix.new(n, 2 * n, newValues);
+
+        let reduced = Matrix.rref(augmented);
+        do augmented.dispose();
+
+        if (reduced = null) {
+            return null;
+        }
+
+        let i = 0;
+        while (i < n) {
+            let j = 0;
+            while (j < n) {
+                let temp = reduced.get(i, j);
+                if (i = j) {
+                    if (temp.isZero()) {
+                        do reduced.dispose();
+                        return null;
+                    }
+                } else {
+                    if (~(temp.isZero())) {
+                        do reduced.dispose();
+                        return null;
+                    }
+                }
+
+                let j = j + 1;
+            }
+
+            let i = i + 1;
+        }
+
+        let newValues = Array.new(n * n);
+
+        let i = 0;
+        while (i < n) {
+            let j = 0;
+            while (j < n) {
+                let temp = reduced.get(i, n + j);
+                let newValues[(i * n) + j] = temp.copy();
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+
+        do reduced.dispose();
+        return Matrix.new(n, n, newValues);
+    }
+}
